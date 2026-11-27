@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Thi Trắc Nghiệm CT188 — Nhập môn Lập trình Web</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">CT188</div>
+        <div>
+          <h1>Ôn Thi Trắc Nghiệm Web</h1>
+          <p class="subtitle">Tổng hợp nguyên văn từ 2 tài liệu PDF (242 câu + 5 mảnh thiếu trang)</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Chế độ học">
+        <button class="tab-btn active" data-mode="practice" role="tab" aria-selected="true">Ôn tập</button>
+        <button class="tab-btn" data-mode="exam" role="tab" aria-selected="false">Thi thử</button>
+        <button class="tab-btn" data-mode="bank" role="tab" aria-selected="false">Ngân hàng câu hỏi</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="themeToggle" class="icon-btn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== PRACTICE MODE ==================== -->
+    <section id="practiceView" class="view active">
+      <div class="toolbar card">
+        <div class="filter-row">
+          <label class="field">
+            <span>Nguồn tài liệu</span>
+            <select id="practiceSource">
+              <option value="all">Tất cả 2 file (242 câu)</option>
+              <option value="ct188">CT188 - 40 câu tham khảo (40 câu)</option>
+              <option value="ontap">Ôn tập thi trắc nghiệm 1 (202 câu)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Chủ đề</span>
+            <select id="practiceTopic">
+              <option value="all">Tất cả chủ đề</option>
+              <option value="Tổng quan Web & Internet">Tổng quan Web & Internet</option>
+              <option value="HTML & Form">HTML & Form</option>
+              <option value="CSS">CSS</option>
+              <option value="JavaScript & jQuery">JavaScript & jQuery</option>
+              <option value="PHP, OOP & MySQL">PHP, OOP & MySQL</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Trạng thái</span>
+            <select id="practiceStatus">
+              <option value="all">Tất cả</option>
+              <option value="unanswered">Chưa làm</option>
+              <option value="wrong">Đã làm sai</option>
+              <option value="flagged">Đã đánh dấu ⭐</option>
+            </select>
+          </label>
+
+          <div class="toolbar-toggles">
+            <label class="toggle-chip">
+              <input type="checkbox" id="shuffleQuestions" />
+              <span>Trộn câu hỏi</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="instantFeedback" checked />
+              <span>Chấm ngay khi chọn</span>
+            </label>
+            <button id="resetProgressBtn" class="btn btn-ghost btn-sm" title="Xóa lịch sử ôn tập">Đặt lại tiến độ</button>
+          </div>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-pill"><strong id="statFilteredCount">0</strong> câu trong bộ lọc</div>
+          <div class="stat-pill stat-ok">Đúng: <strong id="statCorrect">0</strong></div>
+          <div class="stat-pill stat-bad">Sai: <strong id="statWrong">0</strong></div>
+          <div class="stat-pill">Tiến độ: <strong id="statDone">0%</strong></div>
+        </div>
+      </div>
+
+      <div class="practice-layout">
+        <div class="question-pane">
+          <div id="practiceCard" class="card question-card"></div>
+
+          <div class="nav-controls">
+            <button id="prevQuestionBtn" class="btn btn-secondary">← Câu trước</button>
+            <span id="practicePosLabel" class="pos-label">0 / 0</span>
+            <button id="nextQuestionBtn" class="btn btn-primary">Câu tiếp →</button>
+          </div>
+
+          <div class="shortcut-hint">
+            Phím tắt: <kbd>1</kbd>–<kbd>4</kbd> hoặc <kbd>A</kbd>–<kbd>D</kbd> chọn đáp án · <kbd>←</kbd> <kbd>→</kbd> chuyển câu · <kbd>F</kbd> đánh dấu câu
+          </div>
+        </div>
+
+        <aside class="card map-pane">
+          <div class="map-header">
+            <h3>Bảng câu hỏi</h3>
+            <span class="map-legend">
+              <i class="dot ok"></i>Đúng
+              <i class="dot bad"></i>Sai
+              <i class="dot flag"></i>Đánh dấu
+            </span>
+          </div>
+          <div id="practiceGrid" class="question-grid"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== EXAM MODE ==================== -->
+    <section id="examView" class="view">
+      <div id="examSetup" class="card exam-setup">
+        <h2>Thiết lập bài thi thử</h2>
+        <p class="muted">Chọn cấu hình đề thi. Đáp án chỉ hiển thị sau khi bạn bấm Nộp bài.</p>
+
+        <div class="setup-grid">
+          <label class="field">
+            <span>Nguồn câu hỏi</span>
+            <select id="examSource">
+              <option value="all">Cả 2 file (242 câu)</option>
+              <option value="ct188">Chỉ CT188 - 40 câu tham khảo</option>
+              <option value="ontap">Chỉ Ôn tập thi trắc nghiệm 1</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Số lượng câu hỏi</span>
+            <select id="examCount">
+              <option value="20">20 câu</option>
+              <option value="40" selected>40 câu</option>
+              <option value="60">60 câu</option>
+              <option value="100">100 câu</option>
+              <option value="all">Tất cả câu trong nguồn</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Thời gian làm bài</span>
+            <select id="examMinutes">
+              <option value="20">20 phút</option>
+              <option value="45" selected>45 phút</option>
+              <option value="60">60 phút</option>
+              <option value="90">90 phút</option>
+              <option value="0">Không giới hạn</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Chủ đề</span>
+            <select id="examTopic">
+              <option value="all">Tất cả chủ đề</option>
+              <option value="Tổng quan Web & Internet">Tổng quan Web & Internet</option>
+              <option value="HTML & Form">HTML & Form</option>
+              <option value="CSS">CSS</option>
+              <option value="JavaScript & jQuery">JavaScript & jQuery</option>
+              <option value="PHP, OOP & MySQL">PHP, OOP & MySQL</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="toggle-chip" style="margin-top: 14px;">
+          <input type="checkbox" id="examShuffle" checked />
+          <span>Xáo trộn ngẫu nhiên thứ tự câu hỏi</span>
+        </label>
+
+        <div class="setup-actions">
+          <button id="startExamBtn" class="btn btn-primary btn-lg">Bắt đầu làm bài</button>
+        </div>
+      </div>
+
+      <div id="examRunner" class="hidden">
+        <div class="card exam-header">
+          <div>
+            <strong id="examTitle">Bài thi thử</strong>
+            <span id="examAnsweredInfo" class="muted" style="margin-left: 10px;">0 / 0 đã chọn</span>
+          </div>
+          <div class="exam-header-right">
+            <div id="examTimer" class="timer-badge">45:00</div>
+            <button id="submitExamBtn" class="btn btn-primary">Nộp bài</button>
+            <button id="quitExamBtn" class="btn btn-ghost">Thoát</button>
+          </div>
+        </div>
+
+        <div class="practice-layout">
+          <div id="examQuestionsList" class="exam-list"></div>
+          <aside class="card map-pane sticky-pane">
+            <div class="map-header">
+              <h3>Phiếu trả lời</h3>
+            </div>
+            <div id="examGrid" class="question-grid"></div>
+          </aside>
+        </div>
+      </div>
+
+      <div id="examResult" class="hidden">
+        <div class="card result-summary">
+          <div class="score-circle">
+            <div id="resultScore10" class="score-big">0.0</div>
+            <div class="score-sub">thang điểm 10</div>
+          </div>
+          <div class="result-details">
+            <h2>Kết quả bài thi</h2>
+            <p id="resultFraction" class="result-fraction"></p>
+            <div id="resultTopicBreakdown" class="topic-breakdown"></div>
+            <div class="result-actions">
+              <button id="retakeExamBtn" class="btn btn-primary">Làm đề mới</button>
+              <button id="reviewWrongBtn" class="btn btn-secondary">Chỉ xem câu sai</button>
+              <button id="reviewAllBtn" class="btn btn-ghost">Xem tất cả</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="examReviewList" class="exam-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== BANK MODE ==================== -->
+    <section id="bankView" class="view">
+      <div class="card toolbar">
+        <div class="filter-row">
+          <label class="field field-grow">
+            <span>Tìm kiếm theo từ khóa, mã câu, code...</span>
+            <input type="search" id="bankSearch" placeholder="Ví dụ: iframe, Specificity, mysqli, câu 244..." />
+          </label>
+
+          <label class="field">
+            <span>Nguồn</span>
+            <select id="bankSource">
+              <option value="all">Tất cả (242 câu)</option>
+              <option value="ct188">CT188 - 40 câu tham khảo (40)</option>
+              <option value="ontap">Ôn tập thi trắc nghiệm 1 (202)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Chủ đề</span>
+            <select id="bankTopic">
+              <option value="all">Tất cả chủ đề</option>
+              <option value="Tổng quan Web & Internet">Tổng quan Web & Internet</option>
+              <option value="HTML & Form">HTML & Form</option>
+              <option value="CSS">CSS</option>
+              <option value="JavaScript & jQuery">JavaScript & jQuery</option>
+              <option value="PHP, OOP & MySQL">PHP, OOP & MySQL</option>
+            </select>
+          </label>
+
+          <div class="toolbar-toggles">
+            <label class="toggle-chip">
+              <input type="checkbox" id="bankShowAnswers" checked />
+              <span>Hiện đáp án</span>
+            </label>
+          </div>
+        </div>
+        <div class="stats-bar">
+          <div class="stat-pill">Hiển thị <strong id="bankCountLabel">242</strong> câu</div>
+        </div>
+      </div>
+
+      <div class="card notice-box">
+        <details>
+          <summary>
+            <strong>Lưu ý về dữ liệu nguyên bản từ 2 file PDF (không thêm, xóa hay chỉnh sửa câu hỏi)</strong> — Nhấn để xem 5 mảnh câu hỏi bị cắt trang trong PDF gốc
+          </summary>
+          <div class="notice-body">
+            <p>
+              Toàn bộ câu hỏi được giữ nguyên văn từng chữ, chính tả và đáp án đánh dấu từ 2 file <code>ct188-40cau-tham-khao.pdf</code> (40 câu) và <code>on-tap-thi-trac-nghiem-1-copy.pdf</code> (202 câu hoàn chỉnh/trả lời được).
+              Trong file <code>on-tap-thi-trac-nghiem-1-copy.pdf</code>, các trang 4, 7, 10, 13, 16, 19, 22, 23 bị lặp lại nội dung trang 3 nên các đoạn sau bị cắt dang dở trong chính file PDF gốc và được lưu nguyên văn dưới đây:
+            </p>
+            <div id="fragmentsList" class="fragments-list"></div>
+          </div>
+        </details>
+      </div>
+
+      <div id="bankList" class="bank-list"></div>
+    </section>
+  </main>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
